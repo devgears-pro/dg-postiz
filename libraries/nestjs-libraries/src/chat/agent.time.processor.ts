@@ -7,12 +7,7 @@ dayjs.extend(utc);
 export class AgentTimeProcessor implements Processor {
   readonly id = 'agent-time';
 
-  async processInputStep({
-    stepNumber,
-    sendSignal,
-  }: ProcessInputStepArgs): Promise<void> {
-    if (stepNumber !== 0) return;
-
+  async processInputStep({ sendSignal }: ProcessInputStepArgs): Promise<void> {
     const currentTime = dayjs.utc().format('YYYY-MM-DD HH:mm:ss');
 
     await sendSignal?.({

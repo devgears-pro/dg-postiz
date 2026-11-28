@@ -47,11 +47,23 @@ describe('AgentTimeProcessor', () => {
     expect(metadata?.signal?.transient).toBe(true);
   });
 
-  it('[TC-2-27-3] sends no additional time signal after the first step', async () => {
-    const sendSignal = vi.fn().mockResolvedValue(undefined);
+  it('[TC-2-27-3] moves the refreshed time signal after the latest step', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-26T21:34:56Z'));
+    const messageList = new MessageList();
+    messageList.add({ role: 'user', content: 'Schedule a post' }, 'input');
+    const sendSignal = createProcessorSendSignal({ messageList });
 
+    await processor.processInputStep(buildArgs(0, sendSignal));
+    messageList.add({ role: 'assistant', content: 'step one' }, 'response');
     await processor.processInputStep(buildArgs(1, sendSignal));
 
-    expect(sendSignal).not.toHaveBeenCalled();
+    const prompt = messageList.get.all.prompt();
+    const serialized = JSON.stringify(prompt);
+    const last = prompt.at(-1);
+
+    expect(prompt.length).toBe(3);
+    expect(serialized.split('current-time')).toHaveLength(2);
+    expect(JSON.stringify(last)).toContain('current-time');
   });
 });
