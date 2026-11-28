@@ -29,12 +29,6 @@ const toolResultMessage: ChatMessage = {
   content: 'done',
 };
 
-const writingMessage: ChatMessage = {
-  id: 'assistant-2',
-  role: 'assistant',
-  content: 'The post is deleted.',
-};
-
 describe('agent turn notice', () => {
   it('[TC-2-34-2] reports the limit when the turn exhausts the step budget', () => {
     const limit = turnNotice(
@@ -55,7 +49,10 @@ describe('agent turn notice', () => {
       ],
       10
     );
-    const within = turnNotice([userMessage, writingMessage], 10);
+    const within = turnNotice(
+      [userMessage, runningToolMessage, toolResultMessage],
+      10
+    );
     const merged = turnNotice(
       [
         userMessage,
@@ -71,14 +68,8 @@ describe('agent turn notice', () => {
       ],
       10
     );
-    const empty = turnNotice(
-      [userMessage, runningToolMessage, toolResultMessage],
-      10
-    );
-
     expect(limit).toBe('limit');
     expect(merged).toBe('limit');
     expect(within).toBeNull();
-    expect(empty).toBe('empty');
   });
 });

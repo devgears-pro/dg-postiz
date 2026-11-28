@@ -1,24 +1,12 @@
 'use client';
 
-import React, {
-  createContext,
-  ReactNode,
-  useContext,
-  useState,
-} from 'react';
+import React, { createContext, ReactNode, useContext } from 'react';
 import type { RenderMessageProps } from '@copilotkit/react-ui';
-import { useCopilotChatInternal } from '@copilotkit/react-core';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { AgentTurnNotice, turnNotice } from './agent.turn.notice';
+import { turnNotice } from './agent.turn.notice';
 import { AgentTurnStatus, deriveAgentTurnStatus } from './agent.turn.status';
 
-type AgentTurnContextValue = {
-  notice: AgentTurnNotice;
-};
-
-const AgentTurnContext = createContext<AgentTurnContextValue>({
-  notice: null,
-});
+const AgentTurnContext = createContext<{ maxSteps: number }>({ maxSteps: 10 });
 
 export const AgentTurnProvider = ({
   maxSteps,
@@ -26,26 +14,11 @@ export const AgentTurnProvider = ({
 }: {
   maxSteps: number;
   children: ReactNode;
-}) => {
-  const { messages, isLoading } = useCopilotChatInternal();
-  const [wasRunning, setWasRunning] = useState(false);
-  const [notice, setNotice] = useState<AgentTurnNotice>(null);
-
-  if (isLoading !== wasRunning) {
-    setWasRunning(isLoading);
-    if (isLoading) {
-      setNotice(null);
-    } else if (wasRunning) {
-      setNotice(turnNotice(messages, maxSteps));
-    }
-  }
-
-  return (
-    <AgentTurnContext.Provider value={{ notice }}>
-      {children}
-    </AgentTurnContext.Provider>
-  );
-};
+}) => (
+  <AgentTurnContext.Provider value={{ maxSteps }}>
+    {children}
+  </AgentTurnContext.Provider>
+);
 
 const STATUS_LABELS: Record<
   Exclude<AgentTurnStatus, 'idle'>,
@@ -76,35 +49,19 @@ const TurnStatus = ({ status }: { status: AgentTurnStatus }) => {
   );
 };
 
-const NOTICE_LABELS: Record<
-  Exclude<AgentTurnNotice, null>,
-  [key: string, fallback: string]
-> = {
-  empty: [
-    'agent_empty_reply',
-    'Could not compose a reply. Check the result in Postiz or retry the request.',
-  ],
-  limit: [
-    'agent_turn_limit',
-    'The step limit was reached. The answer may be incomplete.',
-  ],
-};
-
-const TurnNotice = ({ notice }: { notice: Exclude<AgentTurnNotice, null> }) => {
+const TurnNotice = () => {
   const t = useT();
-  const [key, fallback] = NOTICE_LABELS[notice];
 
   return (
     <div
       role="status"
-      data-testid={
-        notice === 'limit'
-          ? 'agent-turn-limit-notice'
-          : 'agent-empty-reply-notice'
-      }
+      data-testid="agent-turn-limit-notice"
       className="px-[12px] py-[6px] text-[13px] italic opacity-70"
     >
-      {t(key, fallback)}
+      {t(
+        'agent_turn_limit',
+        'The step limit was reached. The answer may be incomplete.'
+      )}
     </div>
   );
 };
@@ -172,13 +129,16 @@ const renderMessage = (props: RenderMessageProps) => {
 };
 
 export const AgentRenderMessage = (props: RenderMessageProps) => {
-  const { notice } = useContext(AgentTurnContext);
+  const { maxSteps } = useContext(AgentTurnContext);
   const rendered = renderMessage(props);
 
   if (!props.isCurrentMessage) {
     return rendered;
   }
   const status = deriveAgentTurnStatus(props.messages, props.inProgress);
+  const notice = props.inProgress
+    ? null
+    : turnNotice(props.messages, maxSteps);
 
   return (
     <>
@@ -186,7 +146,7 @@ export const AgentRenderMessage = (props: RenderMessageProps) => {
       {props.inProgress ? (
         <TurnStatus status={status} />
       ) : notice ? (
-        <TurnNotice notice={notice} />
+        <TurnNotice />
       ) : null}
     </>
   );

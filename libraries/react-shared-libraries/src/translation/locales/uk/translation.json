@@ -916,7 +916,6 @@
   "agent_status_running_tool": "Виконує дію…",
   "agent_status_waiting": "Очікує результат…",
   "agent_status_writing": "Пише…",
-  "agent_empty_reply": "Не вдалося сформулювати відповідь. Перевірте результат у Postiz або повторіть запит.",
   "agent_turn_limit": "Досягнуто ліміту кроків. Відповідь може бути неповною.",
   "ai_image": "ШІ-зображення",
   "ai_video": "ШІ-відео",
