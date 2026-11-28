@@ -18,26 +18,6 @@ export const lastUserIndex = (messages: AgentTurnMessage[]): number => {
   return -1;
 };
 
-export const turnToolIndex = (messages: AgentTurnMessage[]): number => {
-  const lastUser = lastUserIndex(messages);
-  if (lastUser < 0) {
-    return 0;
-  }
-  return messages.slice(lastUser + 1).reduce((count, message) => {
-    if (message.role !== 'assistant') {
-      return count;
-    }
-    return count + (message.toolCalls?.length ?? 0);
-  }, 0);
-};
-
-export const withTurnStep = (
-  status: AgentTurnStatus,
-  step: number,
-  label: string
-): string =>
-  status === 'waiting' && step > 0 ? `${label} ${step}…` : label;
-
 export const shouldRenderAssistantMessage = (
   message: AgentTurnMessage,
   hasGenerativeUi: boolean

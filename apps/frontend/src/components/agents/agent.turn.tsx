@@ -1,18 +1,30 @@
 'use client';
 
-import React, { createContext, ReactNode, useContext } from 'react';
+import React, {
+  createContext,
+  ReactNode,
+  useContext,
+  useMemo,
+} from 'react';
 import type { RenderMessageProps } from '@copilotkit/react-ui';
+import { useCopilotChatInternal } from '@copilotkit/react-core';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { turnNotice } from './agent.turn.notice';
+import { AgentTurnNotice, turnNotice } from './agent.turn.notice';
 import {
   AgentTurnStatus,
   deriveAgentTurnStatus,
   shouldRenderAssistantMessage,
-  turnToolIndex,
-  withTurnStep,
 } from './agent.turn.status';
 
-const AgentTurnContext = createContext<number>(10);
+type AgentTurnContextValue = {
+  status: AgentTurnStatus;
+  notice: AgentTurnNotice;
+};
+
+const AgentTurnContext = createContext<AgentTurnContextValue>({
+  status: 'idle',
+  notice: null,
+});
 
 export const AgentTurnProvider = ({
   maxSteps,
@@ -20,11 +32,18 @@ export const AgentTurnProvider = ({
 }: {
   maxSteps: number;
   children: ReactNode;
-}) => (
-  <AgentTurnContext.Provider value={maxSteps}>
-    {children}
-  </AgentTurnContext.Provider>
-);
+}) => {
+  const { messages, isLoading } = useCopilotChatInternal();
+  const status = deriveAgentTurnStatus(messages, isLoading);
+  const notice = isLoading ? null : turnNotice(messages, maxSteps);
+  const value = useMemo(() => ({ status, notice }), [status, notice]);
+
+  return (
+    <AgentTurnContext.Provider value={value}>
+      {children}
+    </AgentTurnContext.Provider>
+  );
+};
 
 const STATUS_LABELS: Record<
   Exclude<AgentTurnStatus, 'idle'>,
@@ -36,13 +55,7 @@ const STATUS_LABELS: Record<
   writing: ['agent_status_writing', 'Writing...'],
 };
 
-const TurnStatus = ({
-  status,
-  step,
-}: {
-  status: AgentTurnStatus;
-  step: number;
-}) => {
+const TurnStatus = ({ status }: { status: AgentTurnStatus }) => {
   const t = useT();
   if (status === 'idle') {
     return null;
@@ -54,9 +67,13 @@ const TurnStatus = ({
       role="status"
       aria-live="polite"
       data-testid="agent-turn-status"
-      className="px-[12px] py-[6px] text-[13px] opacity-70"
+      className="flex items-center gap-2 px-[12px] py-[6px] text-[13px] opacity-70"
     >
-      {withTurnStep(status, step, t(key, fallback))}
+      <span
+        aria-hidden="true"
+        className="inline-block h-[12px] w-[12px] animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+      />
+      <span>{t(key, fallback)}</span>
     </div>
   );
 };
@@ -76,6 +93,11 @@ const TurnNotice = () => {
       )}
     </div>
   );
+};
+
+export const AgentTurnFooter = () => {
+  const { status, notice } = useContext(AgentTurnContext);
+  return notice ? <TurnNotice /> : <TurnStatus status={status} />;
 };
 
 const renderMessage = (props: RenderMessageProps) => {
@@ -144,27 +166,5 @@ const renderMessage = (props: RenderMessageProps) => {
   return null;
 };
 
-export const AgentRenderMessage = (props: RenderMessageProps) => {
-  const maxSteps = useContext(AgentTurnContext);
-  const rendered = renderMessage(props);
-
-  if (!props.isCurrentMessage) {
-    return rendered;
-  }
-  const status = deriveAgentTurnStatus(props.messages, props.inProgress);
-  const step = turnToolIndex(props.messages);
-  const notice = props.inProgress
-    ? null
-    : turnNotice(props.messages, maxSteps);
-
-  return (
-    <>
-      {rendered}
-      {props.inProgress ? (
-        <TurnStatus status={status} step={step} />
-      ) : notice ? (
-        <TurnNotice />
-      ) : null}
-    </>
-  );
-};
+export const AgentRenderMessage = (props: RenderMessageProps) =>
+  renderMessage(props);

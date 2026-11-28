@@ -42,7 +42,7 @@ import { useToaster } from '@gitroom/react/toaster/toaster';
 import { hasExtension } from '@gitroom/helpers/utils/has.extension';
 import type { SelectedDoc } from '@gitroom/frontend/components/docs/docs.picker.modal';
 import { formatUserMessageContent } from './agent.message.format';
-import { AgentRenderMessage, AgentTurnProvider } from './agent.turn';
+import { AgentRenderMessage, AgentTurnFooter, AgentTurnProvider } from './agent.turn';
 
 export const AgentChat: FC = () => {
   const { backendUrl } = useVariables();
@@ -420,6 +420,7 @@ const NewInput: FC<InputProps> = (props) => {
         setDocs={changeDocs}
         setMedia={changeMedia}
       />
+      <AgentTurnFooter />
       <Input
         {...props}
         onChange={setValue}
