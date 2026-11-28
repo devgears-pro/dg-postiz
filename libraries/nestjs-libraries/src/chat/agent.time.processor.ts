@@ -4,18 +4,40 @@ import utc from 'dayjs/plugin/utc';
 
 dayjs.extend(utc);
 
+const REFRESH_INTERVAL_MS = 10 * 60 * 1000;
+
 export class AgentTimeProcessor implements Processor {
   readonly id = 'agent-time';
 
-  async processInputStep({ sendSignal }: ProcessInputStepArgs): Promise<void> {
-    const currentTime = dayjs.utc().format('YYYY-MM-DD HH:mm:ss');
+  async processInputStep({
+    sendSignal,
+    state,
+  }: ProcessInputStepArgs): Promise<void> {
+    if (!sendSignal) {
+      return;
+    }
 
-    await sendSignal?.({
+    const now = dayjs.utc();
+    const nowTime = now.format('YYYY-MM-DD HH:mm:ss');
+    const storedAt = state.lastSignalAt;
+    const storedTime = state.lastSignalTime;
+    const keepTime =
+      typeof storedAt === 'number' &&
+      typeof storedTime === 'string' &&
+      now.valueOf() - storedAt < REFRESH_INTERVAL_MS;
+    const currentTime = keepTime ? storedTime : nowTime;
+
+    await sendSignal({
       id: 'agent-time',
       type: 'reactive',
-      contents: `Current time (UTC): ${currentTime}. Use it to resolve relative dates and scheduling times.`,
+      contents: `Now (UTC): ${currentTime}.`,
       attributes: { type: 'current-time' },
       transient: true,
     });
+
+    if (!keepTime) {
+      state.lastSignalAt = now.valueOf();
+      state.lastSignalTime = nowTime;
+    }
   }
 }

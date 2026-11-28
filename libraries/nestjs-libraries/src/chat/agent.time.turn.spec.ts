@@ -115,8 +115,8 @@ describe('AgentTimeProcessor turns', () => {
     expect(JSON.stringify(first[0])).not.toMatch(/\d{4}-\d{2}-\d{2}/);
     expect(count(firstTurn, marker)).toBe(1);
     expect(count(secondTurn, marker)).toBe(1);
-    expect(firstTurn).toContain('Current time (UTC): 2026-11-26 21:34:56');
-    expect(secondTurn).toContain('Current time (UTC): 2026-11-26 21:45:56');
+    expect(firstTurn).toContain('Now (UTC): 2026-11-26 21:34:56');
+    expect(secondTurn).toContain('Now (UTC): 2026-11-26 21:45:56');
     expect(secondTurn).not.toContain('2026-11-26 21:34:56');
     expect(second.slice(0, first.length - 1)).toEqual(first.slice(0, -1));
   });
