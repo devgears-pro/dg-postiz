@@ -419,8 +419,9 @@ const NewInput: FC<InputProps> = (props) => {
         docs={docs}
         setDocs={changeDocs}
         setMedia={changeMedia}
-      />
-      <AgentTurnFooter />
+      >
+        <AgentTurnFooter />
+      </MediaPortal>
       <Input
         {...props}
         onChange={setValue}

@@ -67,7 +67,7 @@ const TurnStatus = ({ status }: { status: AgentTurnStatus }) => {
       role="status"
       aria-live="polite"
       data-testid="agent-turn-status"
-      className="flex items-center gap-2 px-[12px] py-[6px] text-[13px] opacity-70"
+      className="flex shrink-0 items-center gap-2 text-[13px] opacity-70"
     >
       <span
         aria-hidden="true"
@@ -85,7 +85,7 @@ const TurnNotice = () => {
     <div
       role="status"
       data-testid="agent-turn-limit-notice"
-      className="px-[12px] py-[6px] text-[13px] italic opacity-70"
+      className="shrink-0 text-[13px] italic opacity-70"
     >
       {t(
         'agent_turn_limit',

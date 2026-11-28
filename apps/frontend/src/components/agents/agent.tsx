@@ -58,7 +58,8 @@ export const MediaPortal: FC<{
       }[];
     };
   }) => void;
-}> = ({ media, docs, setDocs, setMedia, value }) => {
+  children?: ReactNode;
+}> = ({ media, docs, setDocs, setMedia, value, children }) => {
   const waitForClass = useWaitForClass('copilotKitMessages');
   const t = useT();
   const modals = useModals();
@@ -87,7 +88,7 @@ export const MediaPortal: FC<{
   };
 
   return (
-    <div className="pl-[14px] pr-[24px] whitespace-nowrap editor rm-bg max-w-full overflow-x-auto">
+    <div className="flex items-center gap-2 pl-[14px] pr-[24px] whitespace-nowrap editor rm-bg max-w-full overflow-x-auto">
       {docs.length > 0 && (
         <div className="flex flex-wrap gap-[6px] mb-[6px]">
           {docs.map((doc) => (
@@ -133,6 +134,7 @@ export const MediaPortal: FC<{
           </button>
         }
       />
+      {children}
     </div>
   );
 };
