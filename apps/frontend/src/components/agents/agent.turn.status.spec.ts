@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { MessagesProps } from '@copilotkit/react-ui';
 import {
   deriveAgentTurnStatus,
+  hasLaterToolStep,
   shouldRenderAssistantMessage,
 } from './agent.turn.status';
 
@@ -38,6 +39,12 @@ const stepWithToolCallsMessage: ChatMessage = {
   ],
 };
 
+const stepTextMessage: ChatMessage = {
+  id: 'assistant-step-text',
+  role: 'assistant',
+  content: 'Checking the scheduled posts.',
+};
+
 const toolResultMessage: ChatMessage = {
   id: 'tool-result-1',
   role: 'tool',
@@ -59,6 +66,19 @@ const emptyAssistantMessage: ChatMessage = {
 const generativeAssistantMessage: ChatMessage = {
   id: 'assistant-generative',
   role: 'assistant',
+  generativeUI: () => 'generated',
+};
+
+const generativeToolCallMessage: ChatMessage = {
+  id: 'assistant-generative-tool',
+  role: 'assistant',
+  toolCalls: [
+    {
+      id: 'tool-call-3',
+      type: 'function',
+      function: { name: 'manualPosting', arguments: '{}' },
+    },
+  ],
   generativeUI: () => 'generated',
 };
 
@@ -84,17 +104,57 @@ describe('agent turn status', () => {
   });
 
   it('[TC-2-32-4] hides intermediate tool steps', () => {
-    expect(shouldRenderAssistantMessage(emptyAssistantMessage, false)).toBe(
-      false
-    );
-    expect(shouldRenderAssistantMessage(runningToolMessage, false)).toBe(false);
-    expect(shouldRenderAssistantMessage(stepWithToolCallsMessage, false)).toBe(
-      false
-    );
-    expect(shouldRenderAssistantMessage(writingMessage, false)).toBe(true);
     expect(
-      shouldRenderAssistantMessage(generativeAssistantMessage, true)
+      shouldRenderAssistantMessage(emptyAssistantMessage, false, false)
+    ).toBe(false);
+    expect(
+      shouldRenderAssistantMessage(runningToolMessage, false, false)
+    ).toBe(false);
+    expect(
+      shouldRenderAssistantMessage(stepWithToolCallsMessage, false, false)
+    ).toBe(false);
+    expect(
+      shouldRenderAssistantMessage(stepTextMessage, false, true)
+    ).toBe(false);
+    expect(shouldRenderAssistantMessage(stepTextMessage, false, false)).toBe(
+      true
+    );
+    expect(shouldRenderAssistantMessage(writingMessage, false, false)).toBe(
+      true
+    );
+    expect(
+      shouldRenderAssistantMessage(generativeAssistantMessage, true, false)
     ).toBe(true);
-    expect(shouldRenderAssistantMessage(userMessage, false)).toBe(true);
+    expect(
+      shouldRenderAssistantMessage(generativeToolCallMessage, true, false)
+    ).toBe(true);
+    expect(
+      shouldRenderAssistantMessage(generativeToolCallMessage, true, true)
+    ).toBe(false);
+    expect(shouldRenderAssistantMessage(userMessage, false, false)).toBe(true);
+
+    const welcomeMessage: ChatMessage = {
+      id: 'assistant-welcome',
+      role: 'assistant',
+      content: 'Hello',
+    };
+    const nextUserMessage: ChatMessage = {
+      id: 'user-2',
+      role: 'user',
+      content: 'Next message',
+    };
+    const messages = [
+      welcomeMessage,
+      userMessage,
+      stepTextMessage,
+      runningToolMessage,
+      toolResultMessage,
+      writingMessage,
+      nextUserMessage,
+    ];
+
+    expect(hasLaterToolStep(messages, 0)).toBe(false);
+    expect(hasLaterToolStep(messages, 2)).toBe(true);
+    expect(hasLaterToolStep(messages, 5)).toBe(false);
   });
 });

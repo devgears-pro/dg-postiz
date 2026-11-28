@@ -13,6 +13,7 @@ import { AgentTurnNotice, turnNotice } from './agent.turn.notice';
 import {
   AgentTurnStatus,
   deriveAgentTurnStatus,
+  hasLaterToolStep,
   shouldRenderAssistantMessage,
 } from './agent.turn.status';
 
@@ -137,7 +138,13 @@ const renderMessage = (props: RenderMessageProps) => {
       return null;
     }
     const generativeUI = message.generativeUI?.();
-    if (!shouldRenderAssistantMessage(message, Boolean(generativeUI))) {
+    if (
+      !shouldRenderAssistantMessage(
+        message,
+        Boolean(generativeUI),
+        hasLaterToolStep(messages, index)
+      )
+    ) {
       return null;
     }
     return (

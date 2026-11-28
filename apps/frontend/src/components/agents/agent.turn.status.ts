@@ -20,11 +20,32 @@ export const lastUserIndex = (messages: AgentTurnMessage[]): number => {
 
 export const shouldRenderAssistantMessage = (
   message: AgentTurnMessage,
-  hasGenerativeUi: boolean
+  hasGenerativeUi: boolean,
+  hasLaterToolStep: boolean
 ): boolean =>
   message.role !== 'assistant' ||
-  hasGenerativeUi ||
-  (!message.toolCalls?.length && Boolean(message.content?.trim()));
+  (!hasLaterToolStep &&
+    (hasGenerativeUi ||
+      (!message.toolCalls?.length && Boolean(message.content?.trim()))));
+
+export const hasLaterToolStep = (
+  messages: AgentTurnMessage[],
+  index: number
+): boolean => {
+  for (let next = index + 1; next < messages.length; next += 1) {
+    const message = messages[next];
+    if (message.role === 'user') {
+      return false;
+    }
+    if (
+      message.role === 'tool' ||
+      (message.role === 'assistant' && Boolean(message.toolCalls?.length))
+    ) {
+      return true;
+    }
+  }
+  return false;
+};
 
 const hasToolResult = (
   messages: AgentTurnMessage[],
