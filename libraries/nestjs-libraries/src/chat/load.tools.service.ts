@@ -173,10 +173,9 @@ export class LoadToolsService {
       defaultOptions: async ({ requestContext }) => {
         const prepared = await this._runtime().ensurePrepared(requestContext);
         const settings = prepared.config.generation;
-        const maxSteps = settings.maxSteps;
         const tracingOptions = buildPromptTracingOptions(prepared.prompt);
         return {
-          ...(maxSteps ? { maxSteps } : {}),
+          ...(settings.maxSteps ? { maxSteps: settings.maxSteps } : {}),
           ...(tracingOptions ? { tracingOptions } : {}),
           ...(settings.temperature !== undefined ||
           settings.maxOutputTokens !== undefined

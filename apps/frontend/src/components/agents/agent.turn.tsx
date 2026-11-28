@@ -6,7 +6,7 @@ import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { turnNotice } from './agent.turn.notice';
 import { AgentTurnStatus, deriveAgentTurnStatus } from './agent.turn.status';
 
-const AgentTurnContext = createContext<{ maxSteps: number }>({ maxSteps: 10 });
+const AgentTurnContext = createContext<number>(10);
 
 export const AgentTurnProvider = ({
   maxSteps,
@@ -15,7 +15,7 @@ export const AgentTurnProvider = ({
   maxSteps: number;
   children: ReactNode;
 }) => (
-  <AgentTurnContext.Provider value={{ maxSteps }}>
+  <AgentTurnContext.Provider value={maxSteps}>
     {children}
   </AgentTurnContext.Provider>
 );
@@ -129,7 +129,7 @@ const renderMessage = (props: RenderMessageProps) => {
 };
 
 export const AgentRenderMessage = (props: RenderMessageProps) => {
-  const { maxSteps } = useContext(AgentTurnContext);
+  const maxSteps = useContext(AgentTurnContext);
   const rendered = renderMessage(props);
 
   if (!props.isCurrentMessage) {
