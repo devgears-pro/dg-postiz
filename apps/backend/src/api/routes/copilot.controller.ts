@@ -5,6 +5,7 @@ import {
   Controller,
   Delete,
   Get,
+  Inject,
   Patch,
   Post,
   Req,
@@ -32,7 +33,12 @@ import {
   AuthorizationActions,
   Sections,
 } from '@gitroom/backend/services/auth/permissions/permission.exception.class';
-import { AgentRuntimeService } from '@gitroom/nestjs-libraries/chat/agent.runtime';
+import {
+  AgentRuntimeService,
+  type AgentPrepared,
+  type AgentRuntimeOptions,
+} from '@gitroom/nestjs-libraries/chat/agent.runtime';
+import { AgentConfigService } from '@gitroom/nestjs-libraries/chat/agent.config.service';
 import {
   applyTraceIdentity,
   assertThreadAccess,
@@ -47,6 +53,23 @@ export type ChannelsContext = {
   organization: string;
   ui: string;
 };
+
+type AgentLimitsView = {
+  effective: { generation: { maxSteps?: number } };
+};
+
+type AgentConfigPort = {
+  getView(organizationId: string): Promise<AgentLimitsView>;
+};
+
+type AgentRuntimePort = {
+  prepare(
+    organizationId: string,
+    options: AgentRuntimeOptions
+  ): Promise<Pick<AgentPrepared, 'applyTo' | 'release'>>;
+};
+
+type SubscriptionPort = Pick<SubscriptionService, 'checkCredits'>;
 
 const HISTORY_PAGE_SIZE = 200;
 
@@ -63,9 +86,13 @@ const copilotCors = () => ({
 @Controller('/copilot')
 export class CopilotController {
   constructor(
-    private _subscriptionService: SubscriptionService,
+    @Inject(SubscriptionService)
+    private _subscriptionService: SubscriptionPort,
     private _mastraService: MastraService,
-    private _agentRuntime: AgentRuntimeService
+    @Inject(AgentRuntimeService)
+    private _agentRuntime: AgentRuntimePort,
+    @Inject(AgentConfigService)
+    private _agentConfig: AgentConfigPort
   ) {}
 
   private async threadMemory() {
@@ -195,6 +222,13 @@ export class CopilotController {
     });
 
     return copilotRuntimeHandler(req, res);
+  }
+
+  @Get('/limits')
+  @CheckPolicies([AuthorizationActions.Create, Sections.AI])
+  async limits(@GetOrgFromRequest() organization: Organization) {
+    const view = await this._agentConfig.getView(organization.id);
+    return { maxSteps: view.effective.generation.maxSteps };
   }
 
   @Get('/credits')

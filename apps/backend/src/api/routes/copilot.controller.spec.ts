@@ -35,15 +35,17 @@ vi.mock('@gitroom/nestjs-libraries/chat/agent.runtime', () => ({
   AgentRuntimeService: class {},
 }));
 
+vi.mock('@gitroom/nestjs-libraries/chat/agent.config.service', () => ({
+  AgentConfigService: class {},
+}));
+
 vi.mock(
   '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service',
   () => ({ SubscriptionService: class {} })
 );
 
 import { CopilotController } from './copilot.controller';
-import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { MastraService } from '@gitroom/nestjs-libraries/chat/mastra.service';
-import { AgentRuntimeService } from '@gitroom/nestjs-libraries/chat/agent.runtime';
 
 const buildController = (resourceId: string | null) => {
   const memory = {
@@ -63,7 +65,7 @@ const buildController = (resourceId: string | null) => {
       messages: [],
       total: 0,
       page: 0,
-      perPage: false,
+      perPage: 200,
       hasMore: false,
     })),
   };
@@ -71,18 +73,22 @@ const buildController = (resourceId: string | null) => {
     applyTo: vi.fn(),
     release: async () => undefined,
   }));
+  const getView = vi.fn(async () => ({
+    effective: { generation: { maxSteps: 10 } },
+  }));
   const mastra = {
     getAgent: () => ({
       getMemory: async () => memory,
     }),
   };
   const controller = new CopilotController(
-    {} as SubscriptionService,
+    { checkCredits: vi.fn() },
     { mastra: async () => mastra } as unknown as MastraService,
-    { prepare } as unknown as AgentRuntimeService
+    { prepare },
+    { getView }
   );
 
-  return { controller, prepare, memory };
+  return { controller, prepare, memory, getView };
 };
 
 const runRequest = (threadId: string) =>
@@ -312,5 +318,14 @@ describe('CopilotController conversation management', () => {
     await expect(
       controller.getMessagesList(organization, 'thread-1')
     ).rejects.toBeInstanceOf(ServiceUnavailableException);
+  });
+
+  it('[TC-2-33-2] exposes the effective step limit to the web chat', async () => {
+    const { controller, getView } = buildController('org-1');
+
+    const limits = await controller.limits(organization);
+
+    expect(limits).toEqual({ maxSteps: 10 });
+    expect(getView).toHaveBeenCalledWith('org-1');
   });
 });

@@ -58,7 +58,8 @@ export const MediaPortal: FC<{
       }[];
     };
   }) => void;
-}> = ({ media, docs, setDocs, setMedia, value }) => {
+  children?: ReactNode;
+}> = ({ media, docs, setDocs, setMedia, value, children }) => {
   const waitForClass = useWaitForClass('copilotKitMessages');
   const t = useT();
   const modals = useModals();
@@ -124,13 +125,16 @@ export const MediaPortal: FC<{
         onOpen={() => {}}
         onClose={() => {}}
         toolBar={
-          <button
-            type="button"
-            onClick={openDocsPicker}
-            className="cursor-pointer h-[30px] mobile:h-[40px] rounded-[6px] mobile:rounded-[8px] justify-center items-center flex bg-newColColor mobile:bg-newSettings px-[8px] text-[10px] font-[600]"
-          >
-            {t('add_document', 'Add Document')}
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={openDocsPicker}
+              className="cursor-pointer h-[30px] mobile:h-[40px] rounded-[6px] mobile:rounded-[8px] justify-center items-center flex bg-newColColor mobile:bg-newSettings px-[8px] text-[10px] font-[600]"
+            >
+              {t('add_document', 'Add Document')}
+            </button>
+            {children}
+          </>
         }
       />
     </div>

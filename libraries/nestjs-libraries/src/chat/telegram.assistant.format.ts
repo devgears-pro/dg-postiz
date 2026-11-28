@@ -1,4 +1,6 @@
 import { timingSafeEqual } from 'crypto';
+import en from '@gitroom/react/translation/locales/en/translation.json';
+import uk from '@gitroom/react/translation/locales/uk/translation.json';
 
 export function verifyTelegramWebhookSecret(
   expectedSecret: string | undefined,
@@ -62,6 +64,13 @@ export function formatTelegramHtml(markdown: string): string {
 
 export function formatTelegramSystemNotice(text: string): string {
   return `<i>${escapeHtml(text)}</i>`;
+}
+
+export function formatEmptyReplyNotice(languageCode?: string): string {
+  const language = languageCode?.split('-')[0]?.toLowerCase();
+  return formatTelegramSystemNotice(
+    language === 'uk' ? uk.agent_empty_reply : en.agent_empty_reply
+  );
 }
 
 export function splitTelegramMessage(text: string, maxLength = 4096): string[] {
