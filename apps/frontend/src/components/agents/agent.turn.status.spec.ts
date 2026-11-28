@@ -25,6 +25,19 @@ const runningToolMessage: ChatMessage = {
   ],
 };
 
+const stepWithToolCallsMessage: ChatMessage = {
+  id: 'assistant-step',
+  role: 'assistant',
+  content: 'Checking the scheduled posts.',
+  toolCalls: [
+    {
+      id: 'tool-call-2',
+      type: 'function',
+      function: { name: 'postsListTool', arguments: '{}' },
+    },
+  ],
+};
+
 const toolResultMessage: ChatMessage = {
   id: 'tool-result-1',
   role: 'tool',
@@ -70,11 +83,14 @@ describe('agent turn status', () => {
     expect(idle).toBe('idle');
   });
 
-  it('[TC-2-32-4] hides empty assistant messages', () => {
+  it('[TC-2-32-4] hides intermediate tool steps', () => {
     expect(shouldRenderAssistantMessage(emptyAssistantMessage, false)).toBe(
       false
     );
     expect(shouldRenderAssistantMessage(runningToolMessage, false)).toBe(false);
+    expect(shouldRenderAssistantMessage(stepWithToolCallsMessage, false)).toBe(
+      false
+    );
     expect(shouldRenderAssistantMessage(writingMessage, false)).toBe(true);
     expect(
       shouldRenderAssistantMessage(generativeAssistantMessage, true)

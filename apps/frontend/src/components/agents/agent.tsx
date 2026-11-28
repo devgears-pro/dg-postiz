@@ -88,7 +88,7 @@ export const MediaPortal: FC<{
   };
 
   return (
-    <div className="flex items-center gap-2 pl-[14px] pr-[24px] whitespace-nowrap editor rm-bg max-w-full overflow-x-auto">
+    <div className="pl-[14px] pr-[24px] whitespace-nowrap editor rm-bg max-w-full overflow-x-auto">
       {docs.length > 0 && (
         <div className="flex flex-wrap gap-[6px] mb-[6px]">
           {docs.map((doc) => (
@@ -125,16 +125,18 @@ export const MediaPortal: FC<{
         onOpen={() => {}}
         onClose={() => {}}
         toolBar={
-          <button
-            type="button"
-            onClick={openDocsPicker}
-            className="cursor-pointer h-[30px] mobile:h-[40px] rounded-[6px] mobile:rounded-[8px] justify-center items-center flex bg-newColColor mobile:bg-newSettings px-[8px] text-[10px] font-[600]"
-          >
-            {t('add_document', 'Add Document')}
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={openDocsPicker}
+              className="cursor-pointer h-[30px] mobile:h-[40px] rounded-[6px] mobile:rounded-[8px] justify-center items-center flex bg-newColColor mobile:bg-newSettings px-[8px] text-[10px] font-[600]"
+            >
+              {t('add_document', 'Add Document')}
+            </button>
+            {children}
+          </>
         }
       />
-      {children}
     </div>
   );
 };

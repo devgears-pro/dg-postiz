@@ -67,7 +67,7 @@ const TurnStatus = ({ status }: { status: AgentTurnStatus }) => {
       role="status"
       aria-live="polite"
       data-testid="agent-turn-status"
-      className="flex shrink-0 items-center gap-2 text-[13px] opacity-70"
+      className="flex h-[30px] w-[200px] shrink-0 items-center gap-2 text-[13px] opacity-70"
     >
       <span
         aria-hidden="true"

@@ -23,8 +23,8 @@ export const shouldRenderAssistantMessage = (
   hasGenerativeUi: boolean
 ): boolean =>
   message.role !== 'assistant' ||
-  Boolean(message.content?.trim()) ||
-  hasGenerativeUi;
+  hasGenerativeUi ||
+  (!message.toolCalls?.length && Boolean(message.content?.trim()));
 
 const hasToolResult = (
   messages: AgentTurnMessage[],
