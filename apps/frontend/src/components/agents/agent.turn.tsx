@@ -14,6 +14,7 @@ import {
   AgentTurnStatus,
   deriveAgentTurnStatus,
   hasLaterToolStep,
+  lastUserIndex,
   shouldRenderAssistantMessage,
 } from './agent.turn.status';
 
@@ -138,11 +139,15 @@ const renderMessage = (props: RenderMessageProps) => {
       return null;
     }
     const generativeUI = message.generativeUI?.();
+    const lastUser = lastUserIndex(messages);
+    const isCurrentTurnRunning =
+      inProgress && lastUser >= 0 && index > lastUser;
     if (
       !shouldRenderAssistantMessage(
         message,
         Boolean(generativeUI),
-        hasLaterToolStep(messages, index)
+        hasLaterToolStep(messages, index),
+        isCurrentTurnRunning
       )
     ) {
       return null;

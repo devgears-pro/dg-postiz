@@ -109,7 +109,6 @@ export const AgentChat: FC = () => {
             <CopilotChat
               className="w-full h-full"
               RenderMessage={AgentRenderMessage}
-              icons={{ activityIcon: null }}
             labels={{
               title: t('your_assistant', 'Your Assistant'),
               initial: t('agent_welcome_message', `Hello, I am your Postiz agent 🙌🏻.

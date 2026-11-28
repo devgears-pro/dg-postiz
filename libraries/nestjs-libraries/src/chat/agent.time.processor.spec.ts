@@ -1,18 +1,9 @@
 import { MessageList } from '@mastra/core/agent/message-list';
-import {
-  createProcessorSendSignal,
-  type ProcessInputStepArgs,
-} from '@mastra/core/processors';
+import { createProcessorSendSignal } from '@mastra/core/processors';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AgentTimeProcessor } from './agent.time.processor';
 
 const processor = new AgentTimeProcessor();
-
-const buildArgs = (
-  stepNumber: number,
-  state: Record<string, unknown>,
-  sendSignal?: ProcessInputStepArgs['sendSignal']
-) => ({ stepNumber, state, sendSignal } as unknown as ProcessInputStepArgs);
 
 describe('AgentTimeProcessor', () => {
   afterEach(() => {
@@ -30,7 +21,7 @@ describe('AgentTimeProcessor', () => {
     const sendSignal = createProcessorSendSignal({ messageList });
     const state: Record<string, unknown> = {};
 
-    await processor.processInputStep(buildArgs(0, state, sendSignal));
+    await processor.processInputStep({ state, sendSignal });
 
     const last = messageList.get.all.prompt().at(-1);
     const text = (
@@ -58,14 +49,10 @@ describe('AgentTimeProcessor', () => {
     const sendSignal = createProcessorSendSignal({ messageList });
     const state: Record<string, unknown> = {};
 
-    await processor.processInputStep(
-      buildArgs(0, state, sendSignal)
-    );
+    await processor.processInputStep({ state, sendSignal });
     messageList.add({ role: 'assistant', content: 'step one' }, 'response');
     vi.setSystemTime(new Date('2026-11-26T21:35:56Z'));
-    await processor.processInputStep(
-      buildArgs(1, state, sendSignal)
-    );
+    await processor.processInputStep({ state, sendSignal });
 
     const before = messageList.get.all.prompt();
     const serializedBefore = JSON.stringify(before);
@@ -79,9 +66,7 @@ describe('AgentTimeProcessor', () => {
 
     messageList.add({ role: 'assistant', content: 'step two' }, 'response');
     vi.setSystemTime(new Date('2026-11-26T21:45:56Z'));
-    await processor.processInputStep(
-      buildArgs(2, state, sendSignal)
-    );
+    await processor.processInputStep({ state, sendSignal });
 
     const after = messageList.get.all.prompt();
     const serialized = JSON.stringify(after);

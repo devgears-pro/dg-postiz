@@ -1,6 +1,7 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import { CommunicationChannelLink } from '@prisma/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import uk from '@gitroom/react/translation/locales/uk/translation.json';
 
 const redisStore = new Map<string, string>();
 
@@ -579,6 +580,6 @@ describe('TelegramAssistantService', () => {
     );
     expect(texts).toHaveLength(1);
     expect(texts[0]).toContain('<i>');
-    expect(texts[0]).toContain('Не вдалося');
+    expect(texts[0]).toContain(uk.agent_empty_reply);
   });
 });

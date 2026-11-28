@@ -1,4 +1,6 @@
 import { timingSafeEqual } from 'crypto';
+import en from '@gitroom/react/translation/locales/en/translation.json';
+import uk from '@gitroom/react/translation/locales/uk/translation.json';
 
 export function verifyTelegramWebhookSecret(
   expectedSecret: string | undefined,
@@ -64,15 +66,10 @@ export function formatTelegramSystemNotice(text: string): string {
   return `<i>${escapeHtml(text)}</i>`;
 }
 
-const EMPTY_REPLY_NOTICE = {
-  uk: 'Не вдалося сформулювати відповідь. Перевірте результат у Postiz або повторіть запит.',
-  en: 'Could not compose a reply. Check the result in Postiz or retry the request.',
-};
-
 export function formatEmptyReplyNotice(languageCode?: string): string {
   const language = languageCode?.split('-')[0]?.toLowerCase();
   return formatTelegramSystemNotice(
-    language === 'uk' ? EMPTY_REPLY_NOTICE.uk : EMPTY_REPLY_NOTICE.en
+    language === 'uk' ? uk.agent_empty_reply : en.agent_empty_reply
   );
 }
 

@@ -6,13 +6,15 @@ dayjs.extend(utc);
 
 const REFRESH_INTERVAL_MS = 10 * 60 * 1000;
 
+type AgentTimeStepInput = Pick<ProcessInputStepArgs, 'sendSignal' | 'state'>;
+
 export class AgentTimeProcessor implements Processor {
   readonly id = 'agent-time';
 
   async processInputStep({
     sendSignal,
     state,
-  }: ProcessInputStepArgs): Promise<void> {
+  }: AgentTimeStepInput): Promise<void> {
     if (!sendSignal) {
       return;
     }

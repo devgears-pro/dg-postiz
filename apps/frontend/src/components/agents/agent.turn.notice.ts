@@ -1,7 +1,7 @@
-import type { MessagesProps } from '@copilotkit/react-ui';
-import { lastUserIndex } from './agent.turn.status';
-
-type AgentTurnMessage = MessagesProps['messages'][number];
+import {
+  lastUserIndex,
+  type AgentTurnMessage,
+} from './agent.turn.status';
 
 export type AgentTurnNotice = 'limit' | null;
 

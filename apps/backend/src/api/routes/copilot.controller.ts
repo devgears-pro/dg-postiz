@@ -33,7 +33,11 @@ import {
   AuthorizationActions,
   Sections,
 } from '@gitroom/backend/services/auth/permissions/permission.exception.class';
-import { AgentRuntimeService } from '@gitroom/nestjs-libraries/chat/agent.runtime';
+import {
+  AgentRuntimeService,
+  type AgentPrepared,
+  type AgentRuntimeOptions,
+} from '@gitroom/nestjs-libraries/chat/agent.runtime';
 import { AgentConfigService } from '@gitroom/nestjs-libraries/chat/agent.config.service';
 import {
   applyTraceIdentity,
@@ -54,6 +58,19 @@ type AgentLimitsView = {
   effective: { generation: { maxSteps?: number } };
 };
 
+type AgentConfigPort = {
+  getView(organizationId: string): Promise<AgentLimitsView>;
+};
+
+type AgentRuntimePort = {
+  prepare(
+    organizationId: string,
+    options: AgentRuntimeOptions
+  ): Promise<Pick<AgentPrepared, 'applyTo' | 'release'>>;
+};
+
+type SubscriptionPort = Pick<SubscriptionService, 'checkCredits'>;
+
 const HISTORY_PAGE_SIZE = 200;
 
 // the copilot runtime writes its own CORS headers on the response, keep them aligned with main.ts
@@ -69,13 +86,13 @@ const copilotCors = () => ({
 @Controller('/copilot')
 export class CopilotController {
   constructor(
-    private _subscriptionService: SubscriptionService,
+    @Inject(SubscriptionService)
+    private _subscriptionService: SubscriptionPort,
     private _mastraService: MastraService,
-    private _agentRuntime: AgentRuntimeService,
+    @Inject(AgentRuntimeService)
+    private _agentRuntime: AgentRuntimePort,
     @Inject(AgentConfigService)
-    private _agentConfig: {
-      getView(organizationId: string): Promise<AgentLimitsView>;
-    }
+    private _agentConfig: AgentConfigPort
   ) {}
 
   private async threadMemory() {

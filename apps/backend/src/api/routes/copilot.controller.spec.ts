@@ -45,9 +45,7 @@ vi.mock(
 );
 
 import { CopilotController } from './copilot.controller';
-import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { MastraService } from '@gitroom/nestjs-libraries/chat/mastra.service';
-import { AgentRuntimeService } from '@gitroom/nestjs-libraries/chat/agent.runtime';
 
 const buildController = (resourceId: string | null) => {
   const memory = {
@@ -67,7 +65,7 @@ const buildController = (resourceId: string | null) => {
       messages: [],
       total: 0,
       page: 0,
-      perPage: false,
+      perPage: 200,
       hasMore: false,
     })),
   };
@@ -84,9 +82,9 @@ const buildController = (resourceId: string | null) => {
     }),
   };
   const controller = new CopilotController(
-    {} as SubscriptionService,
+    { checkCredits: vi.fn() },
     { mastra: async () => mastra } as unknown as MastraService,
-    { prepare } as unknown as AgentRuntimeService,
+    { prepare },
     { getView }
   );
 

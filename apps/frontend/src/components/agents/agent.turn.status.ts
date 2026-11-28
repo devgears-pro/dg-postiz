@@ -1,6 +1,6 @@
 import type { MessagesProps } from '@copilotkit/react-ui';
 
-type AgentTurnMessage = MessagesProps['messages'][number];
+export type AgentTurnMessage = MessagesProps['messages'][number];
 
 export type AgentTurnStatus =
   | 'idle'
@@ -21,12 +21,15 @@ export const lastUserIndex = (messages: AgentTurnMessage[]): number => {
 export const shouldRenderAssistantMessage = (
   message: AgentTurnMessage,
   hasGenerativeUi: boolean,
-  hasLaterToolStep: boolean
+  hasLaterToolStep: boolean,
+  isCurrentTurnRunning: boolean
 ): boolean =>
   message.role !== 'assistant' ||
   (!hasLaterToolStep &&
     (hasGenerativeUi ||
-      (!message.toolCalls?.length && Boolean(message.content?.trim()))));
+      (!isCurrentTurnRunning &&
+        !message.toolCalls?.length &&
+        Boolean(message.content?.trim()))));
 
 export const hasLaterToolStep = (
   messages: AgentTurnMessage[],

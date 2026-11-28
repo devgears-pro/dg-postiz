@@ -105,33 +105,61 @@ describe('agent turn status', () => {
 
   it('[TC-2-32-4] hides intermediate tool steps', () => {
     expect(
-      shouldRenderAssistantMessage(emptyAssistantMessage, false, false)
+      shouldRenderAssistantMessage(emptyAssistantMessage, false, false, false)
     ).toBe(false);
     expect(
-      shouldRenderAssistantMessage(runningToolMessage, false, false)
+      shouldRenderAssistantMessage(runningToolMessage, false, false, false)
     ).toBe(false);
     expect(
-      shouldRenderAssistantMessage(stepWithToolCallsMessage, false, false)
+      shouldRenderAssistantMessage(
+        stepWithToolCallsMessage,
+        false,
+        false,
+        false
+      )
     ).toBe(false);
     expect(
-      shouldRenderAssistantMessage(stepTextMessage, false, true)
+      shouldRenderAssistantMessage(stepTextMessage, false, true, false)
     ).toBe(false);
-    expect(shouldRenderAssistantMessage(stepTextMessage, false, false)).toBe(
-      true
-    );
-    expect(shouldRenderAssistantMessage(writingMessage, false, false)).toBe(
-      true
-    );
     expect(
-      shouldRenderAssistantMessage(generativeAssistantMessage, true, false)
+      shouldRenderAssistantMessage(stepTextMessage, false, false, true)
+    ).toBe(false);
+    expect(
+      shouldRenderAssistantMessage(stepTextMessage, false, false, false)
     ).toBe(true);
     expect(
-      shouldRenderAssistantMessage(generativeToolCallMessage, true, false)
+      shouldRenderAssistantMessage(writingMessage, false, false, true)
+    ).toBe(false);
+    expect(
+      shouldRenderAssistantMessage(writingMessage, false, false, false)
     ).toBe(true);
     expect(
-      shouldRenderAssistantMessage(generativeToolCallMessage, true, true)
+      shouldRenderAssistantMessage(
+        generativeAssistantMessage,
+        true,
+        false,
+        true
+      )
+    ).toBe(true);
+    expect(
+      shouldRenderAssistantMessage(
+        generativeToolCallMessage,
+        true,
+        false,
+        true
+      )
+    ).toBe(true);
+    expect(
+      shouldRenderAssistantMessage(
+        generativeToolCallMessage,
+        true,
+        true,
+        false
+      )
     ).toBe(false);
-    expect(shouldRenderAssistantMessage(userMessage, false, false)).toBe(true);
+    expect(
+      shouldRenderAssistantMessage(userMessage, false, false, true)
+    ).toBe(true);
 
     const welcomeMessage: ChatMessage = {
       id: 'assistant-welcome',
