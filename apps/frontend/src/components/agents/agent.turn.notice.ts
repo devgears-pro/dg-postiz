@@ -1,17 +1,9 @@
 import type { MessagesProps } from '@copilotkit/react-ui';
+import { lastUserIndex } from './agent.turn.status';
 
 type AgentTurnMessage = MessagesProps['messages'][number];
 
 export type AgentTurnNotice = 'limit' | null;
-
-const lastUserIndex = (messages: AgentTurnMessage[]): number => {
-  for (let index = messages.length - 1; index >= 0; index -= 1) {
-    if (messages[index].role === 'user') {
-      return index;
-    }
-  }
-  return -1;
-};
 
 const turnSteps = (messages: AgentTurnMessage[]): number =>
   messages.reduce((steps, message) => {

@@ -914,7 +914,7 @@
   "agent_copied": "Скопійовано!",
   "agent_status_thinking": "Думає…",
   "agent_status_running_tool": "Виконує дію…",
-  "agent_status_waiting": "Очікує результат…",
+  "agent_status_waiting": "Очікує результат",
   "agent_status_writing": "Пише…",
   "agent_turn_limit": "Досягнуто ліміту кроків. Відповідь може бути неповною.",
   "ai_image": "ШІ-зображення",

@@ -4,7 +4,13 @@ import React, { createContext, ReactNode, useContext } from 'react';
 import type { RenderMessageProps } from '@copilotkit/react-ui';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { turnNotice } from './agent.turn.notice';
-import { AgentTurnStatus, deriveAgentTurnStatus } from './agent.turn.status';
+import {
+  AgentTurnStatus,
+  deriveAgentTurnStatus,
+  shouldRenderAssistantMessage,
+  turnToolIndex,
+  withTurnStep,
+} from './agent.turn.status';
 
 const AgentTurnContext = createContext<number>(10);
 
@@ -30,7 +36,13 @@ const STATUS_LABELS: Record<
   writing: ['agent_status_writing', 'Writing...'],
 };
 
-const TurnStatus = ({ status }: { status: AgentTurnStatus }) => {
+const TurnStatus = ({
+  status,
+  step,
+}: {
+  status: AgentTurnStatus;
+  step: number;
+}) => {
   const t = useT();
   if (status === 'idle') {
     return null;
@@ -44,7 +56,7 @@ const TurnStatus = ({ status }: { status: AgentTurnStatus }) => {
       data-testid="agent-turn-status"
       className="px-[12px] py-[6px] text-[13px] opacity-70"
     >
-      {t(key, fallback)}
+      {withTurnStep(status, step, t(key, fallback))}
     </div>
   );
 };
@@ -102,10 +114,14 @@ const renderMessage = (props: RenderMessageProps) => {
     if (!AssistantMessage) {
       return null;
     }
+    const generativeUI = message.generativeUI?.();
+    if (!shouldRenderAssistantMessage(message, Boolean(generativeUI))) {
+      return null;
+    }
     return (
       <AssistantMessage
         key={index}
-        subComponent={message.generativeUI?.()}
+        subComponent={generativeUI}
         rawData={message}
         message={message}
         messages={messages}
@@ -136,6 +152,7 @@ export const AgentRenderMessage = (props: RenderMessageProps) => {
     return rendered;
   }
   const status = deriveAgentTurnStatus(props.messages, props.inProgress);
+  const step = turnToolIndex(props.messages);
   const notice = props.inProgress
     ? null
     : turnNotice(props.messages, maxSteps);
@@ -144,7 +161,7 @@ export const AgentRenderMessage = (props: RenderMessageProps) => {
     <>
       {rendered}
       {props.inProgress ? (
-        <TurnStatus status={status} />
+        <TurnStatus status={status} step={step} />
       ) : notice ? (
         <TurnNotice />
       ) : null}
